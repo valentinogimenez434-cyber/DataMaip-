@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Maipú — Tu Ciudad. Tu Información. Todos los Días.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════
+   VARIABLES & RESET
+══════════════════════════════════════════════════════ */
+:root {
+  --navy: #0a0f1e; --navy-mid: #0d1628; --navy-card: #111827; --navy-border: #1e2d47;
+  --blue: #1e6ff0; --blue-bright: #3b8bff; --blue-accent: #00aaff;
+  --blue-glow: rgba(30,111,240,0.15);
+  --text-primary: #f0f4ff; --text-secondary: #8fa3c0; --text-muted: #4a6080;
+  --white: #ffffff; --radius: 14px; --radius-sm: 8px;
+  --bottom-nav-h: 60px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; }
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--navy); } ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+/* ══ PAGES ══ */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ══ TICKER ══ */
+.ticker-bar { background: var(--blue); padding: 8px 0; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.ticker-inner { display: flex; align-items: center; }
+.ticker-label { background: var(--navy); color: var(--blue-accent); font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; padding: 4px 14px; white-space: nowrap; flex-shrink: 0; margin-right: 16px; }
+.ticker-track { display: flex; animation: ticker 40s linear infinite; white-space: nowrap; gap: 3rem; }
+.ticker-track span { font-size: 0.78rem; color: rgba(255,255,255,0.92); display: flex; align-items: center; gap: 0.5rem; }
+.ticker-track span::before { content: '●'; font-size: 0.4rem; color: rgba(255,255,255,0.5); }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — HEADER
+══════════════════════════════════════════════════════ */
+header { position: sticky; top: 0; z-index: 100; background: rgba(10,15,30,0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--navy-border); padding: 0 clamp(1rem,4vw,3rem); }
+.header-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 2rem; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; cursor: pointer; }
+.logo-icon { width: 38px; height: 38px; background: var(--blue); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: white; box-shadow: 0 0 20px rgba(30,111,240,0.4); }
+.logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--white); letter-spacing: 0.02em; }
+.logo-text span { color: var(--blue-accent); }
+.desktop-nav { display: flex; gap: 0.25rem; }
+.desktop-nav a { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); text-decoration: none; padding: 6px 12px; border-radius: var(--radius-sm); transition: all 0.2s; white-space: nowrap; cursor: pointer; }
+.desktop-nav a:hover { color: var(--white); background: var(--blue-glow); }
+.desktop-nav a.active { color: var(--blue-accent); background: var(--blue-glow); }
+.btn-search { background: none; border: 1px solid var(--navy-border); color: var(--text-secondary); width: 36px; height: 36px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 14px; }
+.btn-search:hover { border-color: var(--blue); color: var(--blue-accent); }
+/* Mobile-only header elements — hidden on desktop */
+.hamburger { display: none; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — HERO
+══════════════════════════════════════════════════════ */
+.hero { max-width: 1280px; margin: 0 auto; padding: clamp(2rem,4vw,3.5rem) clamp(1rem,4vw,3rem) 2rem; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+.hero-main { position: relative; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--navy-card); min-height: 420px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform 0.3s; }
+.hero-main:hover { transform: translateY(-2px); }
+.hero-bg { position: absolute; inset: 0; background: linear-gradient(135deg,#0d1a3a 0%,#0a2255 40%,#0d3080 100%); }
+.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,rgba(10,15,30,0.95) 0%,rgba(10,15,30,0.3) 60%,transparent 100%); }
+.hero-pattern { position: absolute; inset: 0; opacity: 0.04; background-image: radial-gradient(circle at 2px 2px,white 1px,transparent 0); background-size: 32px 32px; }
+.hero-badge { position: relative; z-index: 1; padding: 2rem 2rem 0; }
+.category-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: white; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; }
+.hero-content { position: relative; z-index: 1; padding: 1.25rem 2rem 2rem; }
+.hero-title { font-family: 'Syne', sans-serif; font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 800; line-height: 1.2; color: var(--white); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+.hero-excerpt { font-size: 0.88rem; color: rgba(255,255,255,0.7); margin-bottom: 1.25rem; max-width: 520px; line-height: 1.7; }
+.meta-row { display: flex; align-items: center; gap: 1rem; font-size: 0.75rem; color: rgba(255,255,255,0.5); flex-wrap: wrap; }
+.meta-row .dot { color: var(--blue-accent); }
+.hero-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+.side-card { background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); padding: 1.1rem; cursor: pointer; transition: all 0.25s; display: flex; gap: 1rem; align-items: flex-start; }
+.side-card:hover { border-color: var(--blue); transform: translateX(4px); background: var(--navy-mid); }
+.side-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--navy-border); line-height: 1; flex-shrink: 0; width: 28px; transition: color 0.25s; }
+.side-card:hover .side-num { color: var(--blue); }
+.side-tag { font-size: 0.65rem; font-weight: 600; color: var(--blue-accent); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 4px; }
+.side-title { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; }
+.side-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 5px; }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — SECTIONS & CARDS
+══════════════════════════════════════════════════════ */
+.section { max-width: 1280px; margin: 0 auto; padding: 2.5rem clamp(1rem,4vw,3rem); }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--navy-border); }
+.section-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--white); letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; }
+.section-title::before { content: ''; width: 4px; height: 18px; background: var(--blue); border-radius: 2px; display: block; }
+.see-all { font-size: 0.75rem; color: var(--blue-accent); text-decoration: none; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+.see-all:hover { opacity: 0.7; }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 1.25rem; }
+.news-card { background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: all 0.25s; display: flex; flex-direction: column; animation: fadeUp 0.4s ease both; }
+.news-card:nth-child(1){animation-delay:.05s}.news-card:nth-child(2){animation-delay:.1s}.news-card:nth-child(3){animation-delay:.15s}.news-card:nth-child(4){animation-delay:.2s}
+.news-card:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(30,111,240,0.12); }
+.card-image { height: 160px; position: relative; overflow: hidden; flex-shrink: 0; }
+.card-image-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; color: rgba(255,255,255,0.06); position: relative; }
+.card-image-placeholder::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(30,111,240,0.1),rgba(0,170,255,0.05)); }
+.card-cat { position: absolute; bottom: 10px; left: 10px; background: rgba(30,111,240,0.9); color: white; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 100px; backdrop-filter: blur(4px); }
+.card-body { padding: 1.1rem; flex: 1; display: flex; flex-direction: column; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text-primary); line-height: 1.4; margin-bottom: 0.6rem; flex: 1; }
+.card-excerpt { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); padding-top: 0.75rem; border-top: 1px solid var(--navy-border); }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — FEATURED / LIST / STATS
+══════════════════════════════════════════════════════ */
+.featured-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.25rem; }
+.featured-main { background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: all 0.25s; display: flex; flex-direction: column; }
+.featured-main:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(30,111,240,0.12); }
+.featured-image { height: 220px; position: relative; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: rgba(255,255,255,0.05); }
+.featured-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,rgba(13,22,40,0.8),transparent); }
+.featured-body { padding: 1.4rem; flex: 1; }
+.featured-title { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); line-height: 1.3; margin-bottom: 0.6rem; }
+.featured-excerpt { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 1rem; }
+.list-stack { display: flex; flex-direction: column; background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); overflow: hidden; }
+.list-item { padding: 1rem 1.1rem; display: flex; gap: 1rem; align-items: flex-start; border-bottom: 1px solid var(--navy-border); cursor: pointer; transition: background 0.2s; }
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: var(--navy-mid); }
+.list-index { font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; color: var(--blue); background: var(--blue-glow); border: 1px solid rgba(30,111,240,0.3); width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.list-tag { font-size: 0.62rem; font-weight: 600; color: var(--blue-accent); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 3px; }
+.list-title { font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; margin-bottom: 4px; }
+.list-time { font-size: 0.68rem; color: var(--text-muted); }
+.divider-band { background: var(--navy-card); border-top: 1px solid var(--navy-border); border-bottom: 1px solid var(--navy-border); padding: 1.5rem clamp(1rem,4vw,3rem); display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+.stat-item { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--blue-accent); line-height: 1; display: block; }
+.stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.05em; }
+.glow-line { height: 1px; background: linear-gradient(to right,transparent,var(--blue),transparent); opacity: 0.4; margin: 0 clamp(1rem,4vw,3rem); }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — CATEGORY PAGE
+══════════════════════════════════════════════════════ */
+.cat-hero { background: linear-gradient(135deg,var(--navy-mid),#0d1f45); border-bottom: 1px solid var(--navy-border); padding: 2.5rem clamp(1rem,4vw,3rem); }
+.cat-hero-inner { max-width: 1280px; margin: 0 auto; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem; }
+.breadcrumb a { color: var(--blue-accent); cursor: pointer; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--navy-border); }
+.cat-hero-label { font-size: 0.7rem; font-weight: 600; color: var(--blue-accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+.cat-hero-title { font-family: 'Syne', sans-serif; font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 800; color: var(--white); }
+.cat-hero-sub { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.4rem; }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — ARTICLE
+══════════════════════════════════════════════════════ */
+.article-wrap { max-width: 780px; margin: 0 auto; padding: 2.5rem clamp(1rem,4vw,3rem) 4rem; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; color: var(--blue-accent); font-size: 0.8rem; font-weight: 500; cursor: pointer; margin-bottom: 1.5rem; background: none; border: none; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
+.back-btn:hover { opacity: 0.7; }
+.article-cat-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: white; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; margin-bottom: 1.25rem; cursor: pointer; transition: background 0.2s; }
+.article-cat-tag:hover { background: var(--blue-bright); }
+.article-title { font-family: 'Syne', sans-serif; font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 800; color: var(--white); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.article-meta { display: flex; align-items: center; gap: 1rem; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--navy-border); flex-wrap: wrap; }
+.article-cover { width: 100%; height: 320px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; color: rgba(255,255,255,0.05); margin-bottom: 2rem; position: relative; overflow: hidden; }
+.article-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,rgba(10,15,30,0.4),transparent); }
+.article-body { font-size: 1rem; line-height: 1.85; color: var(--text-secondary); }
+.article-body p { margin-bottom: 1.4rem; }
+.article-body h2 { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--white); margin: 2rem 0 0.75rem; }
+.article-body blockquote { border-left: 3px solid var(--blue); padding: 1rem 1.5rem; background: var(--navy-card); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 1.5rem 0; font-style: italic; color: var(--text-primary); }
+.article-share { display: flex; align-items: center; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--navy-border); flex-wrap: wrap; }
+.article-share-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+.share-btn { background: var(--navy-card); border: 1px solid var(--navy-border); color: var(--text-secondary); padding: 7px 14px; border-radius: var(--radius-sm); font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.share-btn:hover { border-color: var(--blue); color: var(--blue-accent); }
+.related-section { max-width: 780px; margin: 0 auto; padding: 0 clamp(1rem,4vw,3rem) 3rem; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 1rem; }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — NEWSLETTER & FOOTER
+══════════════════════════════════════════════════════ */
+.newsletter { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1rem,4vw,3rem) 3rem; }
+.newsletter-inner { background: linear-gradient(135deg,#0d1e45 0%,#0a1830 50%,#0d2255 100%); border: 1px solid var(--navy-border); border-radius: 20px; padding: 3rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; position: relative; overflow: hidden; }
+.newsletter-inner::before { content: 'DM'; position: absolute; right: -40px; top: 50%; transform: translateY(-50%); font-family: 'Syne', sans-serif; font-size: 14rem; font-weight: 800; color: rgba(30,111,240,0.05); line-height: 1; pointer-events: none; }
+.newsletter-label { font-size: 0.7rem; font-weight: 600; color: var(--blue-accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.newsletter-title { font-family: 'Syne', sans-serif; font-size: clamp(1.2rem,2.5vw,1.7rem); font-weight: 800; color: var(--white); margin-bottom: 0.5rem; line-height: 1.2; }
+.newsletter-sub { font-size: 0.82rem; color: var(--text-secondary); }
+.newsletter-form { display: flex; gap: 0.75rem; align-items: center; flex-shrink: 0; position: relative; z-index: 1; }
+.newsletter-input { background: rgba(255,255,255,0.07); border: 1px solid var(--navy-border); color: var(--white); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 0.83rem; width: 240px; outline: none; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s; }
+.newsletter-input::placeholder { color: var(--text-muted); }
+.newsletter-input:focus { border-color: var(--blue); }
+.btn-primary { background: var(--blue); color: white; border: none; padding: 10px 20px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.btn-primary:hover { background: var(--blue-bright); box-shadow: 0 4px 16px rgba(30,111,240,0.4); transform: translateY(-1px); }
+footer { background: var(--navy-mid); border-top: 1px solid var(--navy-border); padding: 3rem clamp(1rem,4vw,3rem) 2rem; }
+.footer-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 2.5rem; }
+.footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.footer-logo-icon { width: 36px; height: 36px; background: var(--blue); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; color: white; }
+.footer-tagline { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem; max-width: 240px; }
+.social-links { display: flex; gap: 8px; }
+.social-btn { width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--navy-border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 13px; text-decoration: none; transition: all 0.2s; cursor: pointer; background: none; }
+.social-btn:hover { border-color: var(--blue); color: var(--blue-accent); background: var(--blue-glow); }
+.footer-col h4 { font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.5rem; }
+.footer-col ul li a { font-size: 0.78rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+.footer-col ul li a:hover { color: var(--blue-accent); }
+.footer-bottom { max-width: 1280px; margin: 0 auto; padding-top: 1.5rem; border-top: 1px solid var(--navy-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-bottom p { font-size: 0.73rem; color: var(--text-muted); }
+.footer-bottom a { color: var(--blue-accent); text-decoration: none; }
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — SEARCH OVERLAY
+══════════════════════════════════════════════════════ */
+.search-overlay { display: none; position: fixed; inset: 0; background: rgba(10,15,30,0.97); z-index: 200; padding: 2rem; }
+.search-overlay.open { display: flex; flex-direction: column; align-items: center; animation: fadeIn 0.2s ease; }
+.search-box-wrap { width: 100%; max-width: 680px; margin-top: 6rem; }
+.search-field { width: 100%; background: var(--navy-card); border: 1px solid var(--navy-border); color: var(--white); padding: 16px 20px; border-radius: var(--radius); font-size: 1.1rem; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; }
+.search-field:focus { border-color: var(--blue); }
+.search-close { position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.search-close:hover { color: var(--white); }
+.search-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 1rem; text-align: center; }
+
+/* Desktop-only: hide mobile-exclusive elements */
+.bottom-nav        { display: none; }
+.drawer            { display: none; }
+.drawer-overlay    { display: none; }
+.side-scroll-wrap  { display: none; }
+.hero-mobile-only  { display: none; }
+
+/* ══════════════════════════════════════════════════════
+   TABLET — 900px
+══════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-sidebar { display: none; }
+  .featured-row { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .newsletter-inner { grid-template-columns: 1fr; }
+  .newsletter-form { flex-direction: column; align-items: stretch; }
+  .newsletter-input { width: 100%; }
+  .desktop-nav { display: none; }
+}
+@media (max-width: 600px) {
+  .footer-inner { grid-template-columns: 1fr; }
+  .news-grid { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════════════════════════════════════════
+   MOBILE — 768px y menos
+   Aquí se activan todos los elementos móviles
+══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Body con espacio para bottom nav */
+  body { padding-bottom: var(--bottom-nav-h); }
+
+  /* ── Header mobile ── */
+  header { padding: 0 14px; }
+  .header-inner { height: 56px; gap: 0; justify-content: space-between; }
+  .logo-icon { width: 32px; height: 32px; font-size: 11px; }
+  .logo-text { font-size: 0.9rem; }
+  .desktop-nav { display: none !important; }
+
+  /* Mostrar hamburguesa */
+  .hamburger {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    background: none; border: none; width: 36px; height: 36px; cursor: pointer; padding: 4px;
+  }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--text-secondary); border-radius: 2px; transition: all .3s ease; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .hamburger.open span { background: var(--blue-accent); }
+
+  /* ── Drawer ── */
+  .drawer-overlay { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 150; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer {
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0; width: 280px; z-index: 151;
+    background: var(--navy-mid); border-right: 1px solid var(--navy-border);
+    transform: translateX(-100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+    overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header { padding: 18px 18px 14px; border-bottom: 1px solid var(--navy-border); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-logo { display: flex; align-items: center; gap: 9px; }
+  .drawer-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; }
+  .drawer-nav { padding: 10px 0; flex: 1; }
+  .drawer-nav a { display: flex; align-items: center; gap: 12px; padding: 13px 18px; color: var(--text-secondary); font-size: 0.88rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: all .2s; border-left: 3px solid transparent; }
+  .drawer-nav a:hover, .drawer-nav a.active { color: var(--white); background: var(--blue-glow); border-left-color: var(--blue-accent); }
+  .drawer-nav a.active { color: var(--blue-accent); }
+  .drawer-nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .drawer-divider { height: 1px; background: var(--navy-border); margin: 8px 18px; }
+  .drawer-footer { padding: 14px 18px; border-top: 1px solid var(--navy-border); font-size: 0.7rem; color: var(--text-muted); }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+    height: var(--bottom-nav-h); z-index: 100;
+    background: rgba(10,15,30,0.98); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--navy-border); align-items: stretch;
+  }
+  .bottom-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; background: none; border: none; color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif; font-size: 0.58rem; font-weight: 500;
+    letter-spacing: .02em; transition: all .2s; padding: 6px 4px; text-align: center;
+  }
+  .bottom-nav-item.active, .bottom-nav-item:hover { color: var(--blue-accent); }
+  .bnav-icon { font-size: 18px; line-height: 1; }
+
+  /* ── Ocultar hero desktop ── */
+  .hero { display: none !important; }
+
+  /* ── Hero mobile ── */
+  .hero-mobile-only { display: block; }
+  .hero-m-wrap { padding: 12px 12px 0; }
+  .hero-main-m {
+    position: relative; border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    background: var(--navy-card); min-height: 210px; display: flex; flex-direction: column;
+    justify-content: flex-end; transition: transform .3s; margin-bottom: 10px;
+  }
+  .hero-main-m:active { transform: scale(.99); }
+  .hero-bg-m { position: absolute; inset: 0; background: linear-gradient(135deg,#0d1a3a 0%,#0a2255 40%,#0d3080 100%); }
+  .hero-bg-m::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,rgba(10,15,30,0.95) 0%,rgba(10,15,30,0.3) 60%,transparent 100%); }
+  .hero-pattern-m { position: absolute; inset: 0; opacity: .04; background-image: radial-gradient(circle at 2px 2px,white 1px,transparent 0); background-size: 28px 28px; }
+  .hero-badge-m { position: relative; z-index: 1; padding: 12px 12px 0; }
+  .hero-content-m { position: relative; z-index: 1; padding: 8px 12px 12px; }
+  .hero-title-m { font-family: 'Syne',sans-serif; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: var(--white); margin-bottom: 6px; letter-spacing: -.02em; }
+  .hero-excerpt-m { font-size: .78rem; color: rgba(255,255,255,.65); margin-bottom: 8px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ── Side scroll (notas laterales en mobile) ── */
+  .side-scroll-wrap { display: block; overflow-x: auto; padding: 0 12px 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .side-scroll-wrap::-webkit-scrollbar { display: none; }
+  .side-scroll-inner { display: flex; gap: 10px; padding-bottom: 2px; width: max-content; }
+  .side-card-m { width: 195px; background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: var(--radius); padding: 11px; cursor: pointer; flex-shrink: 0; transition: border-color .2s; display: flex; gap: 9px; align-items: flex-start; }
+  .side-card-m:active { border-color: var(--blue); }
+  .side-num-m { font-family: 'Syne',sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--navy-border); line-height: 1; flex-shrink: 0; width: 22px; }
+  .side-tag-m { font-size: .58rem; font-weight: 600; color: var(--blue-accent); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 3px; }
+  .side-title-m { font-family: 'Syne',sans-serif; font-size: .76rem; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+  .side-time-m { font-size: .62rem; color: var(--text-muted); margin-top: 3px; }
+
+  /* ── Section mobile ── */
+  .section { padding: 18px 12px; }
+  .section-header { margin-bottom: 12px; padding-bottom: 8px; }
+  .section-title { font-size: 0.88rem; }
+  .section-title::before { width: 3px; height: 15px; }
+
+  /* ── Cards mobile ── */
+  .news-grid { grid-template-columns: 1fr !important; gap: 10px; }
+  .news-grid.two-col-m { grid-template-columns: 1fr 1fr !important; }
+  .card-image { height: 130px; }
+  .news-grid.two-col-m .card-image { height: 95px; }
+  .card-body { padding: 10px; }
+  .card-title { font-size: 0.82rem; }
+  .news-grid.two-col-m .card-title { font-size: .73rem; }
+  .card-excerpt { font-size: .72rem; margin-bottom: 7px; }
+  .card-meta { font-size: .64rem; padding-top: 7px; }
+  .news-card:hover { transform: none; }
+  .news-card:active { border-color: var(--blue); transform: scale(.99); }
+
+  /* ── Featured mobile ── */
+  .featured-row { display: block !important; }
+  .featured-main { margin-bottom: 10px; }
+  .featured-main:hover { transform: none; }
+  .featured-main:active { border-color: var(--blue); }
+  .featured-image { height: 150px; font-size: 1.6rem; }
+  .featured-body { padding: 12px; }
+  .featured-title { font-size: 0.95rem; }
+  .featured-excerpt { font-size: .78rem; margin-bottom: 8px; }
+
+  /* ── List items mobile ── */
+  .list-item { padding: 11px 12px; gap: 9px; }
+  .list-item:hover { background: transparent; }
+  .list-item:active { background: var(--navy-mid); }
+  .list-index { width: 22px; height: 22px; border-radius: 5px; font-size: .63rem; }
+  .list-title { font-size: .78rem; }
+  .list-time { font-size: .62rem; }
+
+  /* ── Stats ── */
+  .divider-band { padding: 14px 12px; gap: 0.5rem; justify-content: space-around; }
+  .stat-num { font-size: 1.4rem; }
+  .stat-label { font-size: .62rem; }
+  .glow-line { margin: 0 12px; }
+
+  /* ── Category page ── */
+  .cat-hero { padding: 18px 12px; }
+  .cat-hero-inner { max-width: none; }
+  .cat-hero-title { font-size: 1.7rem; }
+
+  /* ── Article ── */
+  .article-wrap { padding: 14px 12px 2rem; max-width: none; }
+  .article-cover { height: 190px; font-size: 2.5rem; margin-bottom: 16px; }
+  .article-title { font-size: 1.4rem; margin-bottom: 10px; }
+  .article-meta { font-size: .72rem; margin-bottom: 14px; padding-bottom: 12px; gap: .6rem; }
+  .article-body { font-size: .92rem; line-height: 1.78; }
+  .article-body p { margin-bottom: 1.1rem; }
+  .article-body h2 { font-size: 1.05rem; margin: 1.5rem 0 .55rem; }
+  .article-body blockquote { padding: .75rem 1rem; margin: 1.1rem 0; }
+  .article-share { margin-top: 1.5rem; padding-top: 1.1rem; gap: .6rem; }
+  .share-btn { padding: 7px 10px; font-size: .7rem; }
+  .related-section { padding: 0 12px 2rem; max-width: none; }
+  .related-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ── Newsletter ── */
+  .newsletter { padding: 0 12px 16px; max-width: none; }
+  .newsletter-inner { padding: 18px; grid-template-columns: 1fr; gap: 1rem; }
+  .newsletter-inner::before { font-size: 7rem; right: -20px; bottom: -10px; top: auto; transform: none; }
+  .newsletter-title { font-size: 1.05rem; }
+  .newsletter-form { flex-direction: column; gap: 8px; }
+  .newsletter-input { width: 100%; }
+  .btn-primary { text-align: center; }
+
+  /* ── Footer ── */
+  footer { padding: 18px 12px 14px; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .footer-logo { margin-bottom: 8px; }
+  .footer-tagline { max-width: none; font-size: .74rem; margin-bottom: 10px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: .4rem; padding-top: 12px; }
+  .footer-bottom p { font-size: .66rem; }
+
+  /* ── Search overlay ── */
+  .search-box-wrap { margin-top: 0; width: 100%; }
+  .search-overlay { padding: 14px; justify-content: flex-start; }
+  .search-overlay.open { flex-direction: column; align-items: stretch; }
+  .search-close { display: none; }
+  .search-field { font-size: .95rem; padding: 13px 15px; }
+  .search-hint { font-size: .73rem; }
+  /* Agregar botón cancelar solo mobile */
+  .search-top-m { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .search-cancel-m { background: none; border: none; color: var(--blue-accent); font-size: .85rem; font-family: 'DM Sans',sans-serif; cursor: pointer; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SEARCH OVERLAY (shared) ══════════ -->
+<div class="search-overlay" id="searchOverlay">
+  <!-- Desktop close -->
+  <button class="search-close" onclick="closeSearch()">✕</button>
+  <!-- Mobile search layout -->
+  <div class="search-top-m" style="display:none" id="searchTopMobile">
+    <input class="search-field" id="searchFieldMobile" placeholder="Buscar noticias de Maipú..." oninput="handleSearch(this.value,'mobile')" autocomplete="off">
+    <button class="search-cancel-m" onclick="closeSearch()">Cancelar</button>
+  </div>
+  <!-- Desktop search layout -->
+  <div class="search-box-wrap" id="searchBoxDesktop">
+    <input class="search-field" id="searchField" placeholder="Buscar noticias de Maipú..." oninput="handleSearch(this.value,'desktop')">
+    <p class="search-hint">Presioná ESC para cerrar</p>
+  </div>
+  <div id="searchResults" style="margin-top:1rem;width:100%;max-width:680px;"></div>
+</div>
+
+<!-- ══════════ DRAWER (mobile only) ══════════ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">
+      <div style="width:30px;height:30px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;color:white;">DM</div>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;color:var(--white)">DATA <span style="color:var(--blue-accent)">MAIPÚ</span></span>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <a onclick="navigate('home');closeDrawer()" data-page="home" class="active"><span class="drawer-nav-icon">🏠</span> Inicio</a>
+    <a onclick="navigate('local');closeDrawer()" data-page="local"><span class="drawer-nav-icon">📍</span> Local</a>
+    <a onclick="navigate('politica');closeDrawer()" data-page="politica"><span class="drawer-nav-icon">🏛️</span> Política</a>
+    <a onclick="navigate('seguridad');closeDrawer()" data-page="seguridad"><span class="drawer-nav-icon">🛡️</span> Seguridad</a>
+    <a onclick="navigate('economia');closeDrawer()" data-page="economia"><span class="drawer-nav-icon">💼</span> Economía</a>
+    <a onclick="navigate('deportes');closeDrawer()" data-page="deportes"><span class="drawer-nav-icon">⚽</span> Deportes</a>
+    <a onclick="navigate('cultura');closeDrawer()" data-page="cultura"><span class="drawer-nav-icon">🎭</span> Cultura</a>
+    <div class="drawer-divider"></div>
+    <a href="https://www.facebook.com/profile.php?id=61584991272089" target="_blank"><span class="drawer-nav-icon">f</span> Facebook</a>
+  </nav>
+  <div class="drawer-footer">© 2025 Data Maipú · Maipú, RM, Chile</div>
+</div>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="header-inner">
+    <!-- Hamburguesa (mobile) -->
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="logo" onclick="navigate('home')">
+      <div class="logo-icon">DM</div>
+      <span class="logo-text">DATA <span>MAIPÚ</span></span>
+    </div>
+    <!-- Nav desktop -->
+    <nav class="desktop-nav">
+      <a onclick="navigate('home')" data-page="home" class="active">Inicio</a>
+      <a onclick="navigate('local')" data-page="local">Local</a>
+      <a onclick="navigate('politica')" data-page="politica">Política</a>
+      <a onclick="navigate('seguridad')" data-page="seguridad">Seguridad</a>
+      <a onclick="navigate('economia')" data-page="economia">Economía</a>
+      <a onclick="navigate('deportes')" data-page="deportes">Deportes</a>
+      <a onclick="navigate('cultura')" data-page="cultura">Cultura</a>
+    </nav>
+    <div class="header-right">
+      <button class="btn-search" onclick="openSearch()">🔍</button>
+    </div>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    <div class="ticker-label">AHORA</div>
+    <div style="overflow:hidden;flex:1;">
+      <div class="ticker-track">
+        <span>Municipio de Maipú lanza nuevo programa de obras viales para el sector norte</span>
+        <span>Exitosa operación policial desarticuló banda delictiva activa en la comuna</span>
+        <span>Club Deportivo Maipú avanza en su clasificación regional</span>
+        <span>Feria de emprendedores locales convocó a más de 500 vecinos este fin de semana</span>
+        <span>Nuevo centro de salud abre sus puertas en Villa Los Aromos</span>
+        <span>Municipio de Maipú lanza nuevo programa de obras viales para el sector norte</span>
+        <span>Exitosa operación policial desarticuló banda delictiva activa en la comuna</span>
+        <span>Club Deportivo Maipú avanza en su clasificación regional</span>
+        <span>Feria de emprendedores locales convocó a más de 500 vecinos este fin de semana</span>
+        <span>Nuevo centro de salud abre sus puertas en Villa Los Aromos</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO DESKTOP -->
+  <div class="hero">
+    <div class="hero-main" onclick="openArticle('renovacion-urbana')">
+      <div class="hero-bg"></div><div class="hero-pattern"></div>
+      <div class="hero-badge"><span class="category-tag">📌 Destacado</span></div>
+      <div class="hero-content">
+        <h1 class="hero-title">Alcalde anuncia plan de renovación urbana para el centro histórico de Maipú</h1>
+        <p class="hero-excerpt">El municipio presentó un ambicioso proyecto que incluye remodelación de plazas, iluminación LED y nuevas ciclovías en el casco céntrico.</p>
+        <div class="meta-row"><span>Redacción Data Maipú</span><span class="dot">●</span><span>Hace 2 horas</span><span class="dot">●</span><span>📖 4 min</span></div>
+      </div>
+    </div>
+    <div class="hero-sidebar">
+      <div class="side-card" onclick="openArticle('operativo-seguridad')"><div class="side-num">01</div><div><div class="side-tag">Seguridad</div><div class="side-title">Operativo nocturno redujo robos en un 35% en el sector sur</div><div class="side-time">Hace 1 hora</div></div></div>
+      <div class="side-card" onclick="openArticle('deportivo-maipu')"><div class="side-num">02</div><div><div class="side-tag">Deportes</div><div class="side-title">Equipo maipucino clasificó a la final del Torneo Provincial</div><div class="side-time">Hace 3 horas</div></div></div>
+      <div class="side-card" onclick="openArticle('comercio-local')"><div class="side-num">03</div><div><div class="side-tag">Economía</div><div class="side-title">Comercios locales reportan aumento en ventas del 20% este mes</div><div class="side-time">Hace 5 horas</div></div></div>
+      <div class="side-card" onclick="openArticle('festival-artes')"><div class="side-num">04</div><div><div class="side-tag">Cultura</div><div class="side-title">Festival de artes urbanas llenó el Parque Cívico todo el fin de semana</div><div class="side-time">Hace 6 horas</div></div></div>
+    </div>
+  </div>
+
+  <!-- HERO MOBILE (visible solo en mobile via CSS) -->
+  <div class="hero-mobile-only">
+    <div class="hero-m-wrap">
+      <div class="hero-main-m" onclick="openArticle('renovacion-urbana')">
+        <div class="hero-bg-m"></div><div class="hero-pattern-m"></div>
+        <div class="hero-badge-m"><span class="category-tag">📌 Destacado</span></div>
+        <div class="hero-content-m">
+          <h1 class="hero-title-m">Alcalde anuncia plan de renovación urbana para el centro histórico de Maipú</h1>
+          <p class="hero-excerpt-m">El municipio presentó un ambicioso proyecto que incluye remodelación de plazas, iluminación LED y nuevas ciclovías.</p>
+          <div class="meta-row" style="font-size:.67rem"><span>Redacción Data Maipú</span><span class="dot">●</span><span>Hace 2 horas</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Side cards como scroll horizontal -->
+    <div class="side-scroll-wrap">
+      <div class="side-scroll-inner">
+        <div class="side-card-m" onclick="openArticle('operativo-seguridad')"><div class="side-num-m">01</div><div><div class="side-tag-m">Seguridad</div><div class="side-title-m">Operativo nocturno redujo robos en un 35% en el sector sur</div><div class="side-time-m">Hace 1 hora</div></div></div>
+        <div class="side-card-m" onclick="openArticle('deportivo-maipu')"><div class="side-num-m">02</div><div><div class="side-tag-m">Deportes</div><div class="side-title-m">Equipo maipucino clasificó a la final del Torneo Provincial</div><div class="side-time-m">Hace 3 horas</div></div></div>
+        <div class="side-card-m" onclick="openArticle('comercio-local')"><div class="side-num-m">03</div><div><div class="side-tag-m">Economía</div><div class="side-title-m">Comercios locales reportan aumento en ventas del 20% este mes</div><div class="side-time-m">Hace 5 horas</div></div></div>
+        <div class="side-card-m" onclick="openArticle('festival-artes')"><div class="side-num-m">04</div><div><div class="side-tag-m">Cultura</div><div class="side-title-m">Festival de artes urbanas llenó el Parque Cívico todo el fin de semana</div><div class="side-time-m">Hace 6 horas</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- ÚLTIMAS NOTICIAS -->
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">Últimas Noticias</h2><span class="see-all" onclick="navigate('local')">Ver todas →</span></div>
+    <div class="news-grid">
+      <div class="news-card" onclick="openArticle('inundaciones-hipodromo')"><div class="card-image" style="background:linear-gradient(135deg,#0a1f40,#1a3a6b)"><div class="card-image-placeholder">DM</div><span class="card-cat">Local</span></div><div class="card-body"><h3 class="card-title">Vecinos de Villa Hipódromo exigen solución al problema de inundaciones recurrentes</h3><p class="card-excerpt">Más de 300 familias afectadas tras las últimas lluvias en la zona sur.</p><div class="card-meta"><span>⏱ Hace 30 min</span><span>📖 3 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('concejo-reglamento')"><div class="card-image" style="background:linear-gradient(135deg,#0d2040,#0d3060)"><div class="card-image-placeholder">DM</div><span class="card-cat">Política</span></div><div class="card-body"><h3 class="card-title">Concejo Municipal aprobó nuevo reglamento de construcción y urbanismo</h3><p class="card-excerpt">La normativa busca ordenar el crecimiento inmobiliario y proteger las zonas verdes.</p><div class="card-meta"><span>⏱ Hace 1 hora</span><span>📖 5 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('vehiculos-robados')"><div class="card-image" style="background:linear-gradient(135deg,#08182e,#0d2a50)"><div class="card-image-placeholder">DM</div><span class="card-cat">Seguridad</span></div><div class="card-body"><h3 class="card-title">Carabineros recuperó vehículos robados en procedimiento en sector industrial</h3><p class="card-excerpt">El operativo dio con el paradero de siete automóviles sustraídos en la comuna.</p><div class="card-meta"><span>⏱ Hace 2 horas</span><span>📖 2 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('banco-nuevo')"><div class="card-image" style="background:linear-gradient(135deg,#0a1a38,#1a4080)"><div class="card-image-placeholder">DM</div><span class="card-cat">Economía</span></div><div class="card-body"><h3 class="card-title">Nueva sucursal bancaria abre en el centro mejorando el acceso financiero</h3><p class="card-excerpt">La entidad promete ampliar su horario y sumar cajeros en tres puntos de la comuna.</p><div class="card-meta"><span>⏱ Hace 4 horas</span><span>📖 3 min</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="divider-band">
+    <div class="stat-item"><span class="stat-num">+12K</span><div class="stat-label">Lectores mensuales</div></div>
+    <div class="stat-item"><span class="stat-num">Diario</span><div class="stat-label">Actualización</div></div>
+    <div class="stat-item"><span class="stat-num">100%</span><div class="stat-label">Información local</div></div>
+  </div>
+
+  <!-- EN PROFUNDIDAD -->
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">En Profundidad</h2><span class="see-all" onclick="navigate('local')">Ver más →</span></div>
+    <div class="featured-row">
+      <div class="featured-main" onclick="openArticle('gestion-hidrica')">
+        <div class="featured-image" style="background:linear-gradient(135deg,#0a1f40,#0d3580)">REPORTAJE</div>
+        <div class="featured-body">
+          <span class="category-tag" style="margin-bottom:.75rem;display:inline-flex;">🔎 Investigación</span>
+          <h3 class="featured-title">El desafío del agua: cómo la gestión hídrica definirá el futuro de Maipú en los próximos 10 años</h3>
+          <p class="featured-excerpt">Un análisis exhaustivo sobre infraestructura hídrica, proyectos municipales y los riesgos que enfrenta la comuna.</p>
+          <div class="meta-row" style="font-size:.75rem"><span style="color:var(--text-muted)">Redacción Data Maipú</span><span style="color:var(--blue-accent)">📖 8 min</span></div>
+        </div>
+      </div>
+      <div class="list-stack">
+        <div class="list-item" onclick="openArticle('tecnologia-escuelas')"><div class="list-index">1</div><div><div class="list-tag">Educación</div><div class="list-title">Escuelas municipales incorporan tecnología con nuevo programa piloto</div><div class="list-time">Ayer · 6 min</div></div></div>
+        <div class="list-item" onclick="openArticle('cesfam-digital')"><div class="list-index">2</div><div><div class="list-tag">Salud</div><div class="list-title">CESFAM reduce tiempos de espera con nuevo sistema de agendamiento digital</div><div class="list-time">Ayer · 4 min</div></div></div>
+        <div class="list-item" onclick="openArticle('arboles-nativos')"><div class="list-index">3</div><div><div class="list-tag">Medio Ambiente</div><div class="list-title">Municipio planta 500 árboles nativos en campaña de revegetación urbana</div><div class="list-time">Hace 2 días · 3 min</div></div></div>
+        <div class="list-item" onclick="openArticle('recorrido-bus')"><div class="list-index">4</div><div><div class="list-tag">Transporte</div><div class="list-title">Nuevo recorrido conectará Villa San Luis con la estación de metro Maipú</div><div class="list-time">Hace 2 días · 2 min</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="glow-line"></div>
+
+  <!-- DEPORTES -->
+  <section class="section">
+    <div class="section-header"><h2 class="section-title">Deportes</h2><span class="see-all" onclick="navigate('deportes')">Ver todos →</span></div>
+    <div class="news-grid two-col-m">
+      <div class="news-card" onclick="openArticle('goleada-maipu')"><div class="card-image" style="background:linear-gradient(135deg,#0a2010,#0a3a20)"><div class="card-image-placeholder" style="color:rgba(255,255,255,.05)">⚽</div><span class="card-cat">Fútbol</span></div><div class="card-body"><h3 class="card-title">El conjunto maipucino golea 3-0 y escala posiciones en el torneo regional</h3><p class="card-excerpt">Con hat-trick del delantero local, tres puntos vitales para la clasificación.</p><div class="card-meta"><span>⏱ Ayer</span><span>📖 2 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('deportivo-maipu')"><div class="card-image" style="background:linear-gradient(135deg,#0a2010,#0a3a20)"><div class="card-image-placeholder" style="color:rgba(255,255,255,.05)">🏆</div><span class="card-cat">Fútbol</span></div><div class="card-body"><h3 class="card-title">Equipo maipucino clasificó a la final del Torneo Provincial</h3><p class="card-excerpt">El conjunto venció 2-1 ante más de 3.000 espectadores en el estadio comunal.</p><div class="card-meta"><span>⏱ Hace 3h</span><span>📖 2 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('nadadora-maipu')"><div class="card-image" style="background:linear-gradient(135deg,#0a1530,#0d2a55)"><div class="card-image-placeholder" style="color:rgba(255,255,255,.05)">🏊</div><span class="card-cat">Atletismo</span></div><div class="card-body"><h3 class="card-title">Nadadora de Maipú clasifica al campeonato sudamericano juvenil</h3><p class="card-excerpt">La joven de 17 años logró el récord comunal en los 200 metros mariposa.</p><div class="card-meta"><span>⏱ Hace 2 días</span><span>📖 3 min</span></div></div></div>
+      <div class="news-card" onclick="openArticle('kickboxing-maipu')"><div class="card-image" style="background:linear-gradient(135deg,#1a0a10,#3a1520)"><div class="card-image-placeholder" style="color:rgba(255,255,255,.05)">🥊</div><span class="card-cat">Artes Marciales</span></div><div class="card-body"><h3 class="card-title">Gimnasio de Maipú produce nuevo campeón regional de kickboxing</h3><p class="card-excerpt">El peleador venció por puntos en un combate épico en el polideportivo comunal.</p><div class="card-meta"><span>⏱ Hace 3 días</span><span>📖 2 min</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <div class="newsletter">
+    <div class="newsletter-inner">
+      <div>
+        <div class="newsletter-label">Newsletter gratuito</div>
+        <h3 class="newsletter-title">Las noticias de Maipú<br>directo a tu correo</h3>
+        <p class="newsletter-sub">Sin spam. Sin costo. Solo lo que pasa en tu ciudad.</p>
+      </div>
+      <div class="newsletter-form">
+        <input class="newsletter-input" type="email" placeholder="tu@correo.com">
+        <button class="btn-primary">Suscribirme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo"><div class="footer-logo-icon">DM</div><span style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--white)">DATA <span style="color:var(--blue-accent)">MAIPÚ</span></span></div>
+        <p class="footer-tagline">Tu ciudad. Tu información. Todos los días. Diario digital dedicado a la comunidad de Maipú y sus alrededores.</p>
+        <div class="social-links">
+          <a class="social-btn" href="https://www.facebook.com/profile.php?id=61584991272089" target="_blank">f</a>
+          <a class="social-btn" href="#">𝕏</a>
+          <a class="social-btn" href="#">▶</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Secciones</h4><ul><li><a onclick="navigate('local')">Local</a></li><li><a onclick="navigate('politica')">Política</a></li><li><a onclick="navigate('seguridad')">Seguridad</a></li><li><a onclick="navigate('economia')">Economía</a></li><li><a onclick="navigate('deportes')">Deportes</a></li><li><a onclick="navigate('cultura')">Cultura</a></li></ul></div>
+      <div class="footer-col"><h4>Acerca de</h4><ul><li><a href="#">Quiénes Somos</a></li><li><a href="#">Contacto</a></li><li><a href="#">Publicidad</a></li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul><li><a href="#">Privacidad</a></li><li><a href="#">Términos de Uso</a></li><li><a href="#">Código Editorial</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Data Maipú. Todos los derechos reservados.</p>
+      <p>Maipú, Región Metropolitana, Chile · <a href="https://www.facebook.com/profile.php?id=61584991272089" target="_blank">Facebook</a></p>
+    </div>
+  </footer>
+
+</div><!-- /page-home -->
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: CATEGORY (dinámico)
+══════════════════════════════════════════════════════ -->
+<div id="page-category" class="page">
+  <div class="cat-hero">
+    <div class="cat-hero-inner">
+      <div class="breadcrumb"><a onclick="navigate('home')">Inicio</a><span class="breadcrumb-sep">›</span><span id="cat-breadcrumb"></span></div>
+      <div class="cat-hero-label" id="cat-label"></div>
+      <h1 class="cat-hero-title" id="cat-title"></h1>
+      <p class="cat-hero-sub" id="cat-sub"></p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="section-header"><h2 class="section-title" id="cat-section-title"></h2></div>
+    <div class="news-grid" id="cat-news-grid"></div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: ARTICLE
+══════════════════════════════════════════════════════ -->
+<div id="page-article" class="page">
+  <div class="article-wrap">
+    <button class="back-btn" id="article-back-btn" onclick="goBack()">← Volver</button>
+    <div><span class="article-cat-tag" id="article-cat"></span></div>
+    <h1 class="article-title" id="article-title"></h1>
+    <div class="article-meta">
+      <span id="article-author"></span>
+      <span id="article-time"></span>
+      <span id="article-read"></span>
+    </div>
+    <div class="article-cover" id="article-cover"></div>
+    <div class="article-body" id="article-body"></div>
+    <div class="article-share">
+      <span class="article-share-label">Compartir:</span>
+      <button class="share-btn" onclick="shareArt('facebook')">📘 Facebook</button>
+      <button class="share-btn" onclick="shareArt('twitter')">𝕏 Twitter</button>
+      <button class="share-btn" onclick="shareArt('whatsapp')">💬 WhatsApp</button>
+    </div>
+  </div>
+  <div class="related-section">
+    <div class="section-header"><h2 class="section-title">También te puede interesar</h2></div>
+    <div class="related-grid" id="related-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════ BOTTOM NAV (mobile only, shown via CSS) ══════════ -->
+<nav class="bottom-nav">
+  <button class="bottom-nav-item active" id="bnav-home" onclick="navigate('home')">
+    <span class="bnav-icon">🏠</span>Inicio
+  </button>
+  <button class="bottom-nav-item" id="bnav-local" onclick="navigate('local')">
+    <span class="bnav-icon">📍</span>Local
+  </button>
+  <button class="bottom-nav-item" id="bnav-deportes" onclick="navigate('deportes')">
+    <span class="bnav-icon">⚽</span>Deportes
+  </button>
+  <button class="bottom-nav-item" id="bnav-seguridad" onclick="navigate('seguridad')">
+    <span class="bnav-icon">🛡️</span>Seguridad
+  </button>
+  <button class="bottom-nav-item" onclick="openSearch()">
+    <span class="bnav-icon">🔍</span>Buscar
+  </button>
+</nav>
+
+<script>
+// ══ DATOS ══
+const ARTICLES = {
+  'renovacion-urbana': { cat:'Local', catKey:'local', title:'Alcalde anuncia plan de renovación urbana para el centro histórico de Maipú', time:'Hace 2 horas', read:'4 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0d1a3a,#0a2255,#0d3080)', body:`<p>El alcalde de Maipú presentó esta mañana un ambicioso proyecto de renovación urbana que transformará el centro histórico de la comuna durante los próximos dos años. La inversión total asciende a $4.200 millones de pesos y contempla múltiples intervenciones en el espacio público.</p><h2>¿Qué incluye el proyecto?</h2><p>Entre las principales obras se destaca la remodelación integral de las plazas del casco céntrico, con nuevas áreas verdes, mobiliario urbano moderno y fuentes de agua ornamentales. Además, se instalará un sistema de iluminación LED de última generación.</p><blockquote>"Este proyecto es el más importante en materia de espacio público que hemos emprendido en la historia reciente de Maipú", señaló la autoridad durante el anuncio.</blockquote><p>El plan también contempla la construcción de 12 kilómetros de ciclovías que conectarán los principales barrios con el centro, como parte de la estrategia de movilidad sustentable.</p><h2>Plazos y etapas</h2><p>Las obras se dividirán en tres etapas. La primera comenzará en marzo y se enfocará en la Plaza de Armas. La segunda etapa, programada para julio, abarcará las avenidas principales. La etapa final incluirá las ciclovías.</p><p>Los vecinos podrán participar en instancias de consulta ciudadana en los próximos 30 días.</p>` },
+  'operativo-seguridad': { cat:'Seguridad', catKey:'seguridad', title:'Operativo nocturno redujo robos en un 35% en el sector sur de Maipú', time:'Hace 1 hora', read:'3 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0d0a1a,#1a0d3a)', body:`<p>Un exitoso operativo de Carabineros y la PDI logró reducir en un 35% los delitos de robo en el sector sur de la comuna durante el último mes, según informaron las autoridades esta mañana.</p><p>El plan "Maipú Seguro Sur" implicó patrullas nocturnas adicionales, cámaras de vigilancia temporales y coordinación con juntas de vecinos.</p><blockquote>"Los vecinos fueron fundamentales. Su colaboración permitió identificar a los grupos que operaban en la zona", explicó el jefe de la Tercera Comisaría.</blockquote><p>Como resultado se realizaron 14 detenciones y se recuperaron bienes por más de $8 millones.</p>` },
+  'deportivo-maipu': { cat:'Deportes', catKey:'deportes', title:'Equipo maipucino clasificó a la final del Torneo Provincial', time:'Hace 3 horas', read:'2 min', author:'Redacción Deportes', cover:'linear-gradient(135deg,#0a2010,#0a3a20)', body:`<p>El Deportivo Maipú selló su boleto a la gran final del Torneo Provincial tras vencer por 2-1 en un apasionante partido disputado en el estadio comunal ante más de 3.000 espectadores.</p><p>Los goles fueron obra de Francisco Rojas al minuto 23 y de Pedro Vargas en el descuento.</p><blockquote>"Este grupo merece estar en la final. Trabajamos todo el año para este momento", declaró el entrenador.</blockquote><p>La gran final se disputará el próximo sábado a las 16:00 horas y la entrada será libre para todos los vecinos.</p>` },
+  'comercio-local': { cat:'Economía', catKey:'economia', title:'Comercios locales reportan aumento en ventas del 20% este mes', time:'Hace 5 horas', read:'3 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#1a1400,#2a2200)', body:`<p>La Cámara de Comercio de Maipú informó que los negocios locales experimentaron un alza promedio del 20% en sus ventas durante el último mes.</p><p>Los rubros con mayor crecimiento fueron gastronomía (+28%), vestuario (+22%) y servicios (+18%).</p><p>El presidente de la cámara atribuyó el aumento a las ferias de emprendedores y a la recuperación del flujo de público en el centro de Maipú.</p>` },
+  'festival-artes': { cat:'Cultura', catKey:'cultura', title:'Festival de artes urbanas llenó el Parque Cívico todo el fin de semana', time:'Hace 6 horas', read:'3 min', author:'Redacción Cultura', cover:'linear-gradient(135deg,#1a0a2a,#2a1050)', body:`<p>El Primer Festival de Artes Urbanas de Maipú convocó a más de 8.000 personas durante el fin de semana en el Parque Cívico.</p><p>La actividad contó con más de 40 artistas locales y nacionales en graffiti, danza, música en vivo, teatro callejero y artes plásticas.</p><blockquote>"Queríamos demostrar que Maipú tiene un ecosistema cultural vibrante. Y este festival lo confirmó", señaló la directora de Cultura municipal.</blockquote><p>El festival se realizará dos veces al año a partir de 2026.</p>` },
+  'inundaciones-hipodromo': { cat:'Local', catKey:'local', title:'Vecinos de Villa Hipódromo exigen solución al problema de inundaciones recurrentes', time:'Hace 30 min', read:'3 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0a1f40,#1a3a6b)', body:`<p>Más de 300 familias del sector de Villa Hipódromo se reunieron esta mañana frente a la municipalidad para exigir una solución definitiva al problema de inundaciones que afecta al sector cada vez que llueve.</p><p>Según los vecinos, el problema se arrastra desde hace más de cinco años y en cada período de lluvias las calles quedan anegadas por varias horas.</p><blockquote>"Hemos presentado decenas de solicitudes y siempre nos dicen lo mismo: que está en evaluación. Ya no aguantamos más", relató una vecina.</blockquote><p>El director de Obras Municipales se comprometió a presentar en los próximos 15 días un plan concreto de obras de alcantarillado.</p>` },
+  'concejo-reglamento': { cat:'Política', catKey:'politica', title:'Concejo Municipal aprobó nuevo reglamento de construcción y urbanismo', time:'Hace 1 hora', read:'5 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0d2040,#0d3060)', body:`<p>En una sesión extraordinaria, el Concejo Municipal de Maipú aprobó por mayoría un nuevo reglamento de construcción y urbanismo que establece límites más estrictos a la densificación.</p><h2>Puntos clave del reglamento</h2><p>Los aspectos más relevantes incluyen: prohibición de torres de más de 15 pisos en sectores residenciales, obligación de incluir estacionamientos para bicicletas, y la creación de un registro público de proyectos.</p><p>Los concejales de oposición votaron en contra, argumentando que la normativa podría encarecer los proyectos habitacionales.</p>` },
+  'vehiculos-robados': { cat:'Seguridad', catKey:'seguridad', title:'Carabineros recuperó vehículos robados en procedimiento en sector industrial', time:'Hace 2 horas', read:'2 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#08182e,#0d2a50)', body:`<p>Un procedimiento de Carabineros en el sector industrial de Maipú permitió recuperar siete vehículos robados que estaban siendo desarmados en un taller clandestino.</p><p>El operativo, realizado en conjunto con el OS9, resultó en la detención de cuatro personas investigadas por receptación y robo.</p><p>Los vehículos ya están siendo devueltos a sus propietarios.</p>` },
+  'banco-nuevo': { cat:'Economía', catKey:'economia', title:'Nueva sucursal bancaria abre en el centro mejorando el acceso financiero', time:'Hace 4 horas', read:'3 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0a1a38,#1a4080)', body:`<p>Una nueva sucursal bancaria abrió sus puertas en el centro de Maipú, ampliando la oferta de servicios financieros para los vecinos de la comuna.</p><p>La nueva instalación cuenta con 12 cajas de atención, ejecutivos y cajeros automáticos.</p><p>La entidad instalará cajeros adicionales en tres puntos estratégicos de la comuna durante el próximo trimestre.</p>` },
+  'gestion-hidrica': { cat:'Local', catKey:'local', title:'El desafío del agua: gestión hídrica definirá el futuro de Maipú en los próximos 10 años', time:'Hace 1 día', read:'8 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0a1f40,#0d3580)', body:`<p>Maipú es una de las comunas de mayor crecimiento poblacional de Chile. En la última década, su población aumentó en más de 80.000 habitantes, una presión enorme sobre la infraestructura de servicios básicos.</p><h2>Un sistema al límite</h2><p>Según datos de la empresa sanitaria, la red de agua potable en varios sectores opera al 94% de su capacidad máxima. En verano, ese porcentaje ha llegado al 100%, provocando cortes programados.</p><blockquote>"Si no invertimos ahora en nueva infraestructura, en cinco años vamos a enfrentar una crisis hídrica seria", advirtió el director de Obras Hidráulicas.</blockquote><h2>Los proyectos en marcha</h2><p>El municipio tiene en carpeta dos nuevos estanques elevados y la renovación de 40 kilómetros de cañerías antiguas que datan de los años 80. La inversión proyectada supera los $12.000 millones.</p><h2>El rol del cambio climático</h2><p>Los expertos advierten que el problema se agrava por el cambio climático y la reducción de lluvias en la zona central de Chile.</p>` },
+  'goleada-maipu': { cat:'Deportes', catKey:'deportes', title:'El conjunto maipucino golea 3-0 y escala posiciones en el torneo regional', time:'Ayer', read:'2 min', author:'Redacción Deportes', cover:'linear-gradient(135deg,#0a2010,#0a3a20)', body:`<p>En un partido dominado de principio a fin, el equipo de Maipú goleó 3-0 y escala al tercer lugar de la tabla de posiciones.</p><p>Los tantos fueron de Rodrigo Muñoz (2) y Carlos Espinoza. Con este resultado, el conjunto suma 28 puntos y se encuentra a solo dos del líder, con cinco fechas por disputarse.</p>` },
+  'nadadora-maipu': { cat:'Deportes', catKey:'deportes', title:'Nadadora de Maipú clasifica al campeonato sudamericano juvenil', time:'Hace 2 días', read:'3 min', author:'Redacción Deportes', cover:'linear-gradient(135deg,#0a1530,#0d2a55)', body:`<p>Valentina Herrera, de 17 años, logró clasificar al Campeonato Sudamericano Juvenil de Natación al establecer un nuevo récord comunal en los 200 metros mariposa con un tiempo de 2:14.3.</p><blockquote>"Nunca pensé que llegaría tan rápido a este nivel. Le debo todo a mi familia y a mi entrenador", dijo Valentina.</blockquote><p>El campeonato sudamericano se realizará en Buenos Aires en octubre.</p>` },
+  'kickboxing-maipu': { cat:'Deportes', catKey:'deportes', title:'Gimnasio de Maipú produce nuevo campeón regional de kickboxing', time:'Hace 3 días', read:'2 min', author:'Redacción Deportes', cover:'linear-gradient(135deg,#1a0a10,#3a1520)', body:`<p>Martín Soto, del Gimnasio Dragón de Maipú, se coronó campeón regional de kickboxing en la categoría hasta 70 kg tras vencer por puntos en una batalla de tres rounds.</p><p>El combate se disputó en el Polideportivo Municipal ante más de 500 espectadores. Martín lleva 8 años entrenando y el año próximo buscará el título nacional.</p>` },
+  'tecnologia-escuelas': { cat:'Educación', catKey:'local', title:'Escuelas municipales incorporan tecnología con nuevo programa piloto', time:'Ayer', read:'6 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0d1f45,#0d2a6b)', body:`<p>Cinco escuelas municipales de Maipú comenzaron a implementar un programa piloto de tecnología educativa con pizarras interactivas, tablets y acceso a plataformas de aprendizaje en línea.</p><p>El proyecto beneficiará a más de 2.400 estudiantes de primero a sexto básico durante su primera etapa. Si los resultados son positivos, se extenderá a todos los establecimientos municipales en 2026.</p>` },
+  'cesfam-digital': { cat:'Salud', catKey:'local', title:'CESFAM reduce tiempos de espera con nuevo sistema de agendamiento digital', time:'Ayer', read:'4 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0a1830,#0d2850)', body:`<p>El CESFAM de Maipú implementó un nuevo sistema de agendamiento digital que redujo los tiempos de espera de 21 días a solo 8 días en promedio.</p><p>El sistema permite agendar, cancelar y reprogramar horas a través de una aplicación móvil o por WhatsApp. Desde su lanzamiento hace dos meses, más de 4.500 pacientes ya lo utilizaron, con una tasa de satisfacción del 87%.</p>` },
+  'arboles-nativos': { cat:'Medio Ambiente', catKey:'local', title:'Municipio planta 500 árboles nativos en campaña de revegetación urbana', time:'Hace 2 días', read:'3 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0a2010,#0a3a20)', body:`<p>La Municipalidad de Maipú inició su campaña anual de revegetación urbana con la plantación de 500 árboles de especies nativas en plazas, parques y bandejones de la comuna.</p><p>Las especies incluyen quillay, peumo, belloto y litre, adaptadas al clima mediterráneo y que requieren menos agua de riego. El objetivo es alcanzar 12 m² de áreas verdes por habitante antes de 2030.</p>` },
+  'recorrido-bus': { cat:'Transporte', catKey:'local', title:'Nuevo recorrido de bus conectará Villa San Luis con la estación de metro Maipú', time:'Hace 2 días', read:'2 min', author:'Redacción Data Maipú', cover:'linear-gradient(135deg,#0d1a3a,#0a2255)', body:`<p>A partir del 1 de mayo comenzará a operar el recorrido 516C que conectará directamente Villa San Luis con la estación de metro Maipú, reduciendo los tiempos de traslado de 45 a 20 minutos.</p><p>El recorrido operará de 6:00 a 23:00 horas, con frecuencias de 10 minutos en horas punta. La implementación es resultado de una campaña vecinal que reunió más de 3.000 firmas.</p>` }
+};
+
+const CATS = {
+  local:    { label:'Noticias', title:'Local',     sub:'Lo más importante que ocurre en tu ciudad, todos los días.',    keys:['renovacion-urbana','inundaciones-hipodromo','gestion-hidrica','tecnologia-escuelas','cesfam-digital','arboles-nativos','recorrido-bus'] },
+  politica: { label:'Sección', title:'Política',  sub:'Decisiones municipales y legislativas que afectan a Maipú.',    keys:['concejo-reglamento','renovacion-urbana'] },
+  seguridad:{ label:'Sección', title:'Seguridad', sub:'Operativos, delitos y seguridad ciudadana en la comuna.',        keys:['operativo-seguridad','vehiculos-robados'] },
+  economia: { label:'Sección', title:'Economía',  sub:'Comercio, empleo y finanzas de Maipú y su comunidad.',          keys:['comercio-local','banco-nuevo'] },
+  deportes: { label:'Sección', title:'Deportes',  sub:'Resultados, logros y noticias del deporte maipucino.',          keys:['deportivo-maipu','goleada-maipu','nadadora-maipu','kickboxing-maipu'] },
+  cultura:  { label:'Sección', title:'Cultura',   sub:'Arte, patrimonio, eventos y vida cultural de la comuna.',       keys:['festival-artes'] }
+};
+
+// ══ HELPERS ══
+const isMobile = () => window.innerWidth <= 768;
+
+// ══ ROUTER ══
+let cur = 'home', prev = 'home';
+
+function navigate(page) {
+  prev = cur; cur = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // Desktop nav
+  document.querySelectorAll('.desktop-nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  // Drawer nav
+  document.querySelectorAll('.drawer-nav a').forEach(a => a.classList.toggle('active', a.dataset && a.dataset.page === page));
+  // Bottom nav
+  document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
+  const bEl = document.getElementById('bnav-' + page);
+  if (bEl) bEl.classList.add('active');
+
+  if (page === 'home') {
+    document.getElementById('page-home').classList.add('active');
+  } else if (CATS[page]) {
+    buildCat(page);
+    document.getElementById('page-category').classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openArticle(slug) {
+  prev = cur; cur = 'art:' + slug;
+  const a = ARTICLES[slug]; if (!a) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.desktop-nav a').forEach(x => x.classList.remove('active'));
+
+  const backBtn = document.getElementById('article-back-btn');
+  if (prev === 'home') backBtn.textContent = '← Inicio';
+  else if (CATS[prev]) backBtn.textContent = '← ' + CATS[prev].title;
+  else backBtn.textContent = '← Volver';
+
+  document.getElementById('article-cat').textContent = a.cat;
+  document.getElementById('article-cat').onclick = () => navigate(a.catKey);
+  document.getElementById('article-title').textContent = a.title;
+  document.getElementById('article-author').textContent = '✍️ ' + a.author;
+  document.getElementById('article-time').textContent = '⏱ ' + a.time;
+  document.getElementById('article-read').textContent = '📖 ' + a.read + ' de lectura';
+  document.getElementById('article-cover').style.background = a.cover;
+  document.getElementById('article-body').innerHTML = a.body;
+
+  const relKeys = Object.keys(ARTICLES).filter(k => k !== slug && ARTICLES[k].catKey === a.catKey).slice(0, 4);
+  document.getElementById('related-grid').innerHTML = relKeys.map(k => {
+    const r = ARTICLES[k];
+    return `<div class="news-card" onclick="openArticle('${k}')"><div class="card-image" style="background:${r.cover}"><div class="card-image-placeholder">DM</div><span class="card-cat">${r.cat}</span></div><div class="card-body"><h3 class="card-title">${r.title}</h3><div class="card-meta"><span>⏱ ${r.time}</span><span>📖 ${r.read}</span></div></div></div>`;
+  }).join('');
+
+  document.getElementById('page-article').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  if (prev === 'home') navigate('home');
+  else if (CATS[prev]) navigate(prev);
+  else navigate('home');
+}
+
+function buildCat(page) {
+  const c = CATS[page];
+  document.getElementById('cat-breadcrumb').textContent = c.title;
+  document.getElementById('cat-label').textContent = c.label;
+  document.getElementById('cat-title').textContent = c.title;
+  document.getElementById('cat-sub').textContent = c.sub;
+  document.getElementById('cat-section-title').textContent = 'Todas las noticias de ' + c.title;
+  document.getElementById('cat-news-grid').innerHTML = c.keys.map(k => {
+    const a = ARTICLES[k];
+    return `<div class="news-card" onclick="openArticle('${k}')"><div class="card-image" style="background:${a.cover}"><div class="card-image-placeholder">DM</div><span class="card-cat">${a.cat}</span></div><div class="card-body"><h3 class="card-title">${a.title}</h3><p class="card-excerpt"></p><div class="card-meta"><span>⏱ ${a.time}</span><span>📖 ${a.read}</span></div></div></div>`;
+  }).join('');
+}
+
+// ══ DRAWER ══
+function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  const o = document.getElementById('drawerOverlay');
+  const b = document.getElementById('hamburgerBtn');
+  const open = d.classList.contains('open');
+  d.classList.toggle('open', !open);
+  o.classList.toggle('open', !open);
+  b.classList.toggle('open', !open);
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  const b = document.getElementById('hamburgerBtn');
+  if (b) b.classList.remove('open');
+}
+
+// ══ SEARCH ══
+function openSearch() {
+  const overlay = document.getElementById('searchOverlay');
+  const topMobile = document.getElementById('searchTopMobile');
+  const boxDesktop = document.getElementById('searchBoxDesktop');
+  overlay.classList.add('open');
+  if (isMobile()) {
+    topMobile.style.display = 'flex';
+    boxDesktop.style.display = 'none';
+    setTimeout(() => document.getElementById('searchFieldMobile').focus(), 150);
+  } else {
+    topMobile.style.display = 'none';
+    boxDesktop.style.display = 'block';
+    setTimeout(() => document.getElementById('searchField').focus(), 100);
+  }
+}
+function closeSearch() {
+  document.getElementById('searchOverlay').classList.remove('open');
+  document.getElementById('searchField').value = '';
+  document.getElementById('searchFieldMobile').value = '';
+  document.getElementById('searchResults').innerHTML = '';
+}
+function handleSearch(q) {
+  const res = document.getElementById('searchResults');
+  if (!q.trim()) { res.innerHTML = ''; return; }
+  const matches = Object.entries(ARTICLES).filter(([, a]) => a.title.toLowerCase().includes(q.toLowerCase()));
+  if (!matches.length) { res.innerHTML = '<p style="color:var(--text-muted);font-size:.83rem;padding:8px 0">No se encontraron resultados.</p>'; return; }
+  res.innerHTML = matches.slice(0, 6).map(([k, a]) =>
+    `<div class="list-item" onclick="closeSearch();openArticle('${k}')" style="border-radius:var(--radius-sm);margin-bottom:6px;background:var(--navy-card);border:1px solid var(--navy-border)"><div class="list-index">${a.cat[0]}</div><div><div class="list-tag">${a.cat}</div><div class="list-title">${a.title}</div><div class="list-time">${a.time} · ${a.read}</div></div></div>`
+  ).join('');
+}
+
+function shareArt(net) {
+  const url = encodeURIComponent(window.location.href);
+  const t = encodeURIComponent(document.getElementById('article-title').textContent);
+  const urls = { facebook:`https://www.facebook.com/sharer/sharer.php?u=${url}`, twitter:`https://twitter.com/intent/tweet?text=${t}&url=${url}`, whatsapp:`https://wa.me/?text=${t}%20${url}` };
+  window.open(urls[net], '_blank');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSearch(); closeDrawer(); } });
+</script>
+</body>
+</html>
